@@ -1,0 +1,1727 @@
+<!DOCTYPE html>
+<html lang="en" style="background-color: #000000;">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MBC NETWORK</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Pure #000000 broadcast canvas and 0px sharp corners */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      border-radius: 0px !important;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #000000 !important;
+      color: #ffffff;
+      font-family: 'Archivo Black', Impact, 'Arial Black', sans-serif;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Responsive 16:9 stage scaled cleanly from 1920x1080 virtual canvas */
+    #stage-wrapper {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      background-color: #000000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    #app-stage {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      background-color: #000000;
+      transform-origin: center center;
+      flex-shrink: 0;
+    }
+
+    /* Splash / Loading Overlay */
+    #splash-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background-color: #000000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: opacity 0.45s ease-out;
+    }
+
+    #splash-stage {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      background-color: #000000;
+      transform-origin: center center;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    @keyframes mbcDotPulse {
+      0%, 100% {
+        opacity: 0.2;
+        transform: translateY(0px) scale(0.88);
+      }
+      40% {
+        opacity: 1;
+        transform: translateY(-6px) scale(1.06);
+      }
+    }
+
+    .loading-dot {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      background-color: #ffffff;
+      margin-left: 9px;
+      vertical-align: baseline;
+      animation: mbcDotPulse 1.1s infinite ease-in-out;
+    }
+
+    .loading-dot:nth-child(1) { animation-delay: 0s; }
+    .loading-dot:nth-child(2) { animation-delay: 0.16s; }
+    .loading-dot:nth-child(3) { animation-delay: 0.32s; }
+    .loading-dot:nth-child(4) { animation-delay: 0.48s; }
+
+    /* Top Navigation Bar */
+    .nav-item {
+      position: relative;
+      z-index: 50;
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      font-family: 'Archivo Black', Impact, sans-serif;
+      font-size: 52px;
+      line-height: 1;
+      letter-spacing: -0.01em;
+      padding: 8px 4px;
+      cursor: pointer;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .nav-underline {
+      display: block;
+      width: 100%;
+      height: 4px;
+      background-color: #ffffff;
+      margin-top: 8px;
+      pointer-events: none;
+    }
+
+    /* Broadcast Footer */
+    .mbc-footer {
+      position: absolute;
+      left: 0;
+      top: 950px;
+      width: 1920px;
+      text-align: center;
+      color: #ffffff;
+      font-family: 'Archivo Black', Impact, sans-serif;
+      font-size: 54px;
+      line-height: 1;
+      letter-spacing: -0.01em;
+      pointer-events: none;
+    }
+
+    /* HOME Broadcast Central */
+    .home-central-grid {
+      position: absolute;
+      left: 140px;
+      top: 255px;
+      width: 1640px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 32px;
+    }
+
+    .home-status-panel {
+      border: 4px solid #ffffff;
+      background-color: #000000;
+      padding: 24px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 190px;
+    }
+
+    .home-launch-grid {
+      position: absolute;
+      left: 140px;
+      top: 685px;
+      width: 1640px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 32px;
+    }
+
+    .home-launch-btn {
+      border: 4px solid #ffffff;
+      background-color: #000000;
+      color: #ffffff;
+      font-family: 'Archivo Black', Impact, sans-serif;
+      padding: 28px 24px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 195px;
+    }
+
+    .home-launch-btn:hover {
+      background-color: #ffffff;
+      color: #000000;
+    }
+
+    /* TEAMS AFC / NFC 2026 Season Layout */
+    .teams-afc-nfc-layout {
+      position: absolute;
+      left: 140px;
+      top: 198px;
+      width: 1640px;
+      height: 675px;
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+    }
+
+    .conf-column {
+      width: 440px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .conf-header {
+      width: 100%;
+      text-align: center;
+      color: #ffffff;
+      font-family: 'Archivo Black', Impact, sans-serif;
+      font-size: 62px;
+      line-height: 1;
+      padding-bottom: 10px;
+      border-bottom: 5px solid #ffffff;
+      margin-bottom: 14px;
+    }
+
+    .conf-team-stack {
+      width: 100%;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .team-box {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-family: 'Archivo Black', Impact, sans-serif;
+      font-size: 50px;
+      line-height: 1;
+      letter-spacing: -0.01em;
+      border: none;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .team-box:hover {
+      outline: 5px solid #ffffff;
+      outline-offset: -5px;
+    }
+
+    .teams-center-pillar {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 0 28px;
+      gap: 28px;
+    }
+
+    /* TEAM HOMEPAGE 10-Week Schedule Grid */
+    .team-sched-grid {
+      position: absolute;
+      left: 52px;
+      top: 320px;
+      width: 1816px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 22px;
+    }
+
+    .team-week-card {
+      border: 4px solid #ffffff;
+      background-color: #000000;
+      height: 278px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .team-week-card-header {
+      background-color: #ffffff;
+      color: #000000;
+      font-family: 'Archivo Black', Impact, sans-serif;
+      font-size: 32px;
+      line-height: 1;
+      padding: 10px 0;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .team-week-card-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      gap: 12px;
+    }
+
+    .team-opp-badge {
+      position: relative;
+      width: 268px;
+      height: 86px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-family: 'Archivo Black', Impact, sans-serif;
+      font-size: 56px;
+      line-height: 1;
+      letter-spacing: -0.01em;
+    }
+
+    /* SCHULDE 4x2 Matchups Grid */
+    .schulde-grid {
+      position: absolute;
+      left: 140px;
+      top: 255px;
+      width: 1640px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 32px;
+    }
+
+    .sched-matchup-card {
+      border: 4px solid #ffffff;
+      background-color: #000000;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      height: 300px;
+    }
+
+    .sched-team-block {
+      position: relative;
+      width: 100%;
+      height: 92px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-family: 'Archivo Black', Impact, sans-serif;
+      font-size: 62px;
+      line-height: 1;
+      letter-spacing: -0.01em;
+    }
+
+    .sched-marker {
+      position: absolute;
+      top: 6px;
+      right: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      color: #ffffff;
+      font-family: 'Archivo Black', Impact, sans-serif;
+      font-size: 26px;
+      line-height: 0.95;
+      pointer-events: none;
+    }
+
+    .sched-bar {
+      display: block;
+      width: 22px;
+      height: 6px;
+      background-color: #ffffff;
+      margin-bottom: 3px;
+    }
+
+    /* Week Selector Dropdown */
+    .week-option-btn {
+      width: 100%;
+      height: 46px;
+      background-color: #000000;
+      color: #ffffff;
+      border: none;
+      border-bottom: 2px solid #ffffff;
+      font-family: 'Archivo Black', Impact, sans-serif;
+      font-size: 28px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .week-option-btn:last-child {
+      border-bottom: none;
+    }
+
+    .week-option-btn.active-week,
+    .week-option-btn:hover {
+      background-color: #ffffff;
+      color: #000000;
+    }
+
+    /* POLL Grid & Pick Locking */
+    .poll-grid {
+      position: absolute;
+      left: 140px;
+      top: 255px;
+      width: 1640px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 28px;
+    }
+
+    .poll-matchup-card {
+      border: 4px solid #ffffff;
+      background-color: #000000;
+      padding: 18px;
+      height: 270px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .poll-team-btn {
+      position: relative;
+      width: 100%;
+      height: 82px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-family: 'Archivo Black', Impact, sans-serif;
+      font-size: 54px;
+      line-height: 1;
+      border: none;
+      outline: none;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .poll-team-btn:disabled {
+      cursor: default;
+    }
+
+    .poll-team-btn.poll-picked {
+      outline: 5px solid #ffffff;
+      outline-offset: -5px;
+      opacity: 1;
+    }
+
+    .poll-team-btn.poll-unchosen {
+      opacity: 0.26;
+    }
+
+    .picked-badge {
+      position: absolute;
+      top: 6px;
+      right: 8px;
+      background-color: #ffffff;
+      color: #000000;
+      font-family: 'Archivo Black', Impact, sans-serif;
+      font-size: 16px;
+      line-height: 1;
+      padding: 4px 7px;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body style="background-color: #000000; margin: 0; padding: 0;">
+
+  <!-- =====================================================================
+       1. ANIMATED SPLASH / LOADING SCREEN (Fades out after 2.2s or on click)
+  ====================================================================== -->
+  <div id="splash-screen" aria-label="MBC Network Loading Screen">
+    <div id="splash-stage">
+      <div style="font-size: 78px; line-height: 1; letter-spacing: -0.01em; color: #ffffff; text-align: center;">
+        MBC NETWORK
+      </div>
+      <div
+        style="
+          font-size: 34px;
+          line-height: 1;
+          letter-spacing: 0.01em;
+          color: #ffffff;
+          text-align: center;
+          margin-top: 38px;
+          display: flex;
+          align-items: baseline;
+          justify-content: center;
+        "
+      >
+        <span>LOADING</span>
+        <span style="display: inline-flex; align-items: baseline; margin-left: 6px;">
+          <span class="loading-dot"></span>
+          <span class="loading-dot"></span>
+          <span class="loading-dot"></span>
+          <span class="loading-dot"></span>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       2. MAIN 16:9 BROADCAST STAGE (1920x1080 Virtual Canvas)
+  ====================================================================== -->
+  <div id="stage-wrapper">
+    <div id="app-stage">
+
+      <!-- Top Navigation Bar (5 Tabs on One Clean Horizontal Line) -->
+      <header
+        style="
+          position: absolute;
+          top: 0;
+          left: 0;
+          width: 1920px;
+          height: 130px;
+          z-index: 50;
+        "
+      >
+        <button
+          type="button"
+          data-tab="home"
+          class="tab-trigger"
+          style="
+            position: absolute;
+            left: 30px;
+            top: 26px;
+            background: transparent;
+            border: none;
+            color: #ffffff;
+            font-family: 'Archivo Black', Impact, sans-serif;
+            font-size: 54px;
+            line-height: 1;
+            letter-spacing: -0.01em;
+            padding: 4px 0;
+            cursor: pointer;
+          "
+        >
+          MBC NETWROK
+        </button>
+
+        <nav aria-label="Primary Navigation">
+          <button
+            type="button"
+            data-tab="home"
+            class="nav-item tab-trigger"
+            style="position: absolute; left: 560px; top: 16px;"
+          >
+            <span>HOME</span>
+            <span class="nav-underline"></span>
+          </button>
+
+          <button
+            type="button"
+            data-tab="news"
+            class="nav-item tab-trigger"
+            style="position: absolute; left: 795px; top: 16px;"
+          >
+            <span>NEWS</span>
+            <span class="nav-underline"></span>
+          </button>
+
+          <button
+            type="button"
+            data-tab="teams"
+            class="nav-item tab-trigger"
+            style="position: absolute; left: 1030px; top: 15px;"
+          >
+            <span>TEAMS</span>
+            <span class="nav-underline"></span>
+          </button>
+
+          <button
+            type="button"
+            data-tab="schulde"
+            class="nav-item tab-trigger"
+            style="position: absolute; left: 1295px; top: 15px;"
+          >
+            <span>SCHULDE</span>
+            <span class="nav-underline"></span>
+          </button>
+
+          <button
+            type="button"
+            data-tab="poll"
+            class="nav-item tab-trigger"
+            style="position: absolute; left: 1640px; top: 15px;"
+          >
+            <span>POLL</span>
+            <span class="nav-underline"></span>
+          </button>
+        </nav>
+      </header>
+
+      <!-- =================================================================
+           3. HOME TAB (MBC Network Broadcast Central)
+      ================================================================== -->
+      <section
+        id="view-home"
+        class="tab-view"
+        style="position: absolute; inset: 0; z-index: 10; display: block;"
+      >
+        <div
+          style="
+            position: absolute;
+            left: 140px;
+            top: 148px;
+            color: #ffffff;
+            font-size: 52px;
+            line-height: 1;
+            padding-bottom: 10px;
+            border-bottom: 6px solid #ffffff;
+          "
+        >
+          MBC NETWORK BROADCAST CENTRAL
+        </div>
+
+        <div class="home-central-grid">
+          <div class="home-status-panel">
+            <div style="font-size: 28px; color: #ffffff;">2026 SEASON ALIGNMENT</div>
+            <div style="font-size: 46px; line-height: 1.05; color: #ffffff;">
+              16 TEAMS &bull; 2 CONFERENCES
+            </div>
+            <div style="font-size: 24px; color: #ffffff;">
+              8 AFC FRANCHISES &bull; 8 NFC FRANCHISES &bull; 10-WEEK SLATE
+            </div>
+          </div>
+
+          <div class="home-status-panel">
+            <div style="font-size: 28px; color: #ffffff;">BROADCAST SPOTLIGHT</div>
+            <div style="font-size: 46px; line-height: 1.05; color: #ffffff;">
+              FINAL: JAX 35 - WAS 14
+            </div>
+            <div style="font-size: 24px; color: #ffffff;">
+              JACKSONVILLE MOVES TO 1-0 &bull; WASHINGTON DROPS TO 0-1
+            </div>
+          </div>
+        </div>
+
+        <div
+          style="
+            position: absolute;
+            left: 140px;
+            top: 480px;
+            width: 1640px;
+            border: 4px solid #ffffff;
+            background-color: #000000;
+            padding: 24px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+          "
+        >
+          <div>
+            <div style="font-size: 26px; color: #ffffff;">LEAGUE HEADLINE</div>
+            <div style="font-size: 44px; line-height: 1.1; color: #ffffff; margin-top: 6px;">
+              16 TEAMS &bull; 1 LEAGUE &bull; 1 TEAM WILL WIN IT ALL
+            </div>
+          </div>
+          <div
+            style="
+              background-color: #ffffff;
+              color: #000000;
+              font-size: 34px;
+              padding: 16px 26px;
+            "
+          >
+            SEASON 2026
+          </div>
+        </div>
+
+        <div class="home-launch-grid">
+          <button type="button" data-tab="teams" class="home-launch-btn tab-trigger">
+            <span style="font-size: 42px; line-height: 1;">TEAMS &rarr;</span>
+            <span style="font-size: 24px; line-height: 1.2;">VIEW AFC &amp; NFC ROSTER + TEAM HOMEPAGES</span>
+          </button>
+
+          <button type="button" data-tab="schulde" class="home-launch-btn tab-trigger">
+            <span style="font-size: 42px; line-height: 1;">SCHULDE &rarr;</span>
+            <span style="font-size: 24px; line-height: 1.2;">BROWSE WEEK 1 TO WEEK 10 MATCHUPS</span>
+          </button>
+
+          <button type="button" data-tab="poll" class="home-launch-btn tab-trigger">
+            <span style="font-size: 42px; line-height: 1;">POLL &rarr;</span>
+            <span style="font-size: 24px; line-height: 1.2;">LOCK IN YOUR WEEKLY PICKS</span>
+          </button>
+        </div>
+
+        <div class="mbc-footer">
+          MBC NETWRO<span style="font-size: 44px;">K</span> OWN THIS
+        </div>
+      </section>
+
+      <!-- =================================================================
+           4. NEWS TAB
+      ================================================================== -->
+      <section
+        id="view-news"
+        class="tab-view"
+        style="position: absolute; inset: 0; z-index: 10; display: none;"
+      >
+        <div
+          style="
+            position: absolute;
+            left: 140px;
+            top: 155px;
+            color: #ffffff;
+            font-size: 54px;
+            line-height: 1;
+            padding-bottom: 10px;
+            border-bottom: 6px solid #ffffff;
+          "
+        >
+          MBC NETWORK BREAKING NEWS
+        </div>
+
+        <div
+          style="
+            position: absolute;
+            left: 140px;
+            top: 265px;
+            width: 1640px;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 32px;
+          "
+        >
+          <div style="border: 4px solid #ffffff; padding: 28px; min-height: 270px; display: flex; flex-direction: column; justify-content: space-between;">
+            <div style="font-size: 24px; background: #ffffff; color: #000000; display: inline-block; padding: 6px 14px; align-self: flex-start;">WEEK 1 FINAL SCORE</div>
+            <div style="font-size: 42px; line-height: 1.1; color: #ffffff;">JAX 35, WAS 14 &bull; JAGUARS OPEN SEASON 1-0</div>
+            <div style="font-size: 24px; color: #ffffff;">JACKSONVILLE DEFEATS WASHINGTON ON THE ROAD IN WEEK 1 ACTION.</div>
+          </div>
+
+          <div style="border: 4px solid #ffffff; padding: 28px; min-height: 270px; display: flex; flex-direction: column; justify-content: space-between;">
+            <div style="font-size: 24px; background: #ffffff; color: #000000; display: inline-block; padding: 6px 14px; align-self: flex-start;">FAN POLL LIVE</div>
+            <div style="font-size: 42px; line-height: 1.1; color: #ffffff;">WEEKLY PICK LOCKING OPEN FOR WEEKS 1–10</div>
+            <div style="font-size: 24px; color: #ffffff;">HEAD TO THE POLL TAB TO LOCK YOUR WINNERS FOR EVERY MATCHUP.</div>
+          </div>
+        </div>
+
+        <div
+          style="
+            position: absolute;
+            left: 140px;
+            top: 580px;
+            width: 1640px;
+            border: 4px solid #ffffff;
+            padding: 28px;
+          "
+        >
+          <div style="font-size: 38px; color: #ffffff;">
+            MORE COMEING SOON ON MBC NETWORK.
+          </div>
+        </div>
+
+        <div class="mbc-footer">
+          MBC NETWRO<span style="font-size: 44px;">K</span> OWN THIS
+        </div>
+      </section>
+
+      <!-- =================================================================
+           5. TEAMS TAB (AFC 8 Teams & NFC 8 Teams - 2026 Season Roster)
+      ================================================================== -->
+      <section
+        id="view-teams"
+        class="tab-view"
+        style="position: absolute; inset: 0; z-index: 10; display: none;"
+      >
+        <div
+          style="
+            position: absolute;
+            left: 0;
+            top: 136px;
+            width: 1920px;
+            text-align: center;
+            font-size: 38px;
+            line-height: 1;
+            color: #ffffff;
+          "
+        >
+          MBC NETWORK- PLAYOFFS &bull; 2026 SEASON TEAMS
+        </div>
+
+        <div class="teams-afc-nfc-layout">
+          <!-- AFC (8 Teams) -->
+          <div class="conf-column">
+            <div class="conf-header">AFC</div>
+            <div class="conf-team-stack">
+              <button type="button" class="team-box" data-team-code="JAX" style="background-color: #006778;">JAX</button>
+              <button type="button" class="team-box" data-team-code="BUF" style="background-color: #00338D;">BUF</button>
+              <button type="button" class="team-box" data-team-code="N.E" style="background-color: #0B162A;">N.E</button>
+              <button type="button" class="team-box" data-team-code="CLE" style="background-color: #311D00;">CLE</button>
+              <button type="button" class="team-box" data-team-code="DEN" style="background-color: #FB4F14;">DEN</button>
+              <button type="button" class="team-box" data-team-code="BAL" style="background-color: #241773;">BAL</button>
+              <button type="button" class="team-box" data-team-code="CIN" style="background-color: #FB4F14;">CIN</button>
+              <button type="button" class="team-box" data-team-code="PIT" style="background-color: #FFB612; color: #000000;">PIT</button>
+            </div>
+          </div>
+
+          <!-- Center Broadcast Banner -->
+          <div class="teams-center-pillar">
+            <div style="font-size: 64px; line-height: 1.05; color: #ffffff;">
+              MBC NETWORK
+            </div>
+            <div style="font-size: 30px; line-height: 1.25; color: #ffffff; border-top: 4px solid #ffffff; border-bottom: 4px solid #ffffff; padding: 18px 12px;">
+              16 TEAMS 1 LEAGUE<br />1 TEAM WILL WIN IT ALL<br />MBC NETWORK
+            </div>
+            <div style="font-size: 24px; color: #ffffff;">
+              CLICK ANY TEAM FOR HOMEPAGE &amp; 10-WEEK SCHULDE
+            </div>
+          </div>
+
+          <!-- NFC (8 Teams) -->
+          <div class="conf-column">
+            <div class="conf-header">NFC</div>
+            <div class="conf-team-stack">
+              <button type="button" class="team-box" data-team-code="SAN" style="background-color: #AA0000;">SAN</button>
+              <button type="button" class="team-box" data-team-code="SEA" style="background-color: #002244;">SEA</button>
+              <button type="button" class="team-box" data-team-code="TAMP" style="background-color: #D50A0A;">TAMP</button>
+              <button type="button" class="team-box" data-team-code="WAS" style="background-color: #5A1414;">WAS</button>
+              <button type="button" class="team-box" data-team-code="PHI" style="background-color: #004C54;">PHI</button>
+              <button type="button" class="team-box" data-team-code="NYG" style="background-color: #0B2265;">NYG</button>
+              <button type="button" class="team-box" data-team-code="MIN" style="background-color: #4F2683;">MIN</button>
+              <button type="button" class="team-box" data-team-code="CHI" style="background-color: #0B162A;">CHI</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="mbc-footer">
+          MBC NETWRO<span style="font-size: 44px;">K</span> OWN THIS
+        </div>
+      </section>
+
+      <!-- =================================================================
+           5B. DYNAMIC TEAM HOMEPAGE (10-Week Schedule Grid)
+      ================================================================== -->
+      <section
+        id="view-team-home"
+        class="tab-view"
+        style="position: absolute; inset: 0; z-index: 10; display: none;"
+      >
+        <div
+          style="
+            position: absolute;
+            left: 52px;
+            top: 162px;
+            width: 1816px;
+            height: 114px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+          "
+        >
+          <div
+            id="team-home-abbr"
+            style="
+              width: 310px;
+              height: 114px;
+              background-color: #006778;
+              color: #ffffff;
+              font-family: 'Archivo Black', Impact, sans-serif;
+              font-size: 86px;
+              line-height: 1;
+              letter-spacing: -0.01em;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              flex-shrink: 0;
+            "
+          >
+            JAX
+          </div>
+
+          <div
+            id="team-home-name"
+            style="
+              flex: 1;
+              padding: 0 24px;
+              color: #ffffff;
+              font-family: 'Archivo Black', Impact, sans-serif;
+              font-size: 82px;
+              line-height: 1;
+              letter-spacing: -0.01em;
+              text-align: center;
+              white-space: nowrap;
+            "
+          >
+            JACKSONVILLS JAUARS
+          </div>
+
+          <div
+            id="team-home-record"
+            style="
+              width: 310px;
+              height: 114px;
+              background-color: #006778;
+              color: #ffffff;
+              font-family: 'Archivo Black', Impact, sans-serif;
+              font-size: 86px;
+              line-height: 1;
+              letter-spacing: -0.01em;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              flex-shrink: 0;
+            "
+          >
+            0-0
+          </div>
+        </div>
+
+        <div id="team-home-schedule-grid" class="team-sched-grid"></div>
+
+        <div class="mbc-footer">
+          MBC NETWRO<span style="font-size: 44px;">K</span> OWN THIS
+        </div>
+      </section>
+
+      <!-- =================================================================
+           6. SCHULDE TAB (Week 1–10 Selector + 8 Matchups Grid)
+      ================================================================== -->
+      <section
+        id="view-schulde"
+        class="tab-view"
+        style="position: absolute; inset: 0; z-index: 10; display: none;"
+      >
+        <div
+          style="
+            position: absolute;
+            left: 140px;
+            top: 142px;
+            width: 1640px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 30;
+          "
+        >
+          <div
+            id="sched-week-heading"
+            style="
+              color: #ffffff;
+              font-family: 'Archivo Black', Impact, sans-serif;
+              font-size: 52px;
+              line-height: 1;
+              letter-spacing: -0.01em;
+              padding-bottom: 10px;
+              border-bottom: 6px solid #ffffff;
+              display: inline-block;
+            "
+          >
+            MBC NETWORK - WEEK 1
+          </div>
+
+          <div id="week-selector-wrapper" style="position: relative;">
+            <button
+              type="button"
+              id="sched-week-badge"
+              aria-haspopup="listbox"
+              aria-expanded="false"
+              style="
+                width: 260px;
+                height: 68px;
+                background-color: #ffffff;
+                color: #000000;
+                border: none;
+                font-family: 'Archivo Black', Impact, sans-serif;
+                font-size: 44px;
+                line-height: 1;
+                letter-spacing: -0.01em;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                cursor: pointer;
+                padding: 0;
+              "
+            >
+              WEEK 1
+            </button>
+
+            <div
+              id="sched-week-dropdown"
+              role="listbox"
+              aria-label="Select Week 1 to 10"
+              style="
+                display: none;
+                position: absolute;
+                top: 68px;
+                left: 0;
+                width: 260px;
+                background-color: #000000;
+                border: 4px solid #ffffff;
+                z-index: 60;
+              "
+            >
+              <button type="button" data-week="1" class="week-option-btn sched-week-opt active-week">WEEK 1</button>
+              <button type="button" data-week="2" class="week-option-btn sched-week-opt">WEEK 2</button>
+              <button type="button" data-week="3" class="week-option-btn sched-week-opt">WEEK 3</button>
+              <button type="button" data-week="4" class="week-option-btn sched-week-opt">WEEK 4</button>
+              <button type="button" data-week="5" class="week-option-btn sched-week-opt">WEEK 5</button>
+              <button type="button" data-week="6" class="week-option-btn sched-week-opt">WEEK 6</button>
+              <button type="button" data-week="7" class="week-option-btn sched-week-opt">WEEK 7</button>
+              <button type="button" data-week="8" class="week-option-btn sched-week-opt">WEEK 8</button>
+              <button type="button" data-week="9" class="week-option-btn sched-week-opt">WEEK 9</button>
+              <button type="button" data-week="10" class="week-option-btn sched-week-opt">WEEK 10</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="schulde-matchups-grid" class="schulde-grid"></div>
+
+        <div class="mbc-footer">
+          MBC NETWRO<span style="font-size: 44px;">K</span> OWN THIS
+        </div>
+      </section>
+
+      <!-- =================================================================
+           7. POLL TAB (Week 1–10 Selector, Random Week & Pick Locking)
+      ================================================================== -->
+      <section
+        id="view-poll"
+        class="tab-view"
+        style="position: absolute; inset: 0; z-index: 10; display: none;"
+      >
+        <div
+          style="
+            position: absolute;
+            left: 140px;
+            top: 142px;
+            width: 1640px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 30;
+          "
+        >
+          <div
+            id="poll-week-heading"
+            style="
+              color: #ffffff;
+              font-family: 'Archivo Black', Impact, sans-serif;
+              font-size: 48px;
+              line-height: 1;
+              letter-spacing: -0.01em;
+              padding-bottom: 10px;
+              border-bottom: 6px solid #ffffff;
+              display: inline-block;
+            "
+          >
+            MBC NETWORK POLL - WEEK 1
+          </div>
+
+          <div
+            id="poll-week-selector-wrapper"
+            style="display: flex; align-items: center; gap: 20px;"
+          >
+            <div style="position: relative;">
+              <button
+                type="button"
+                id="poll-week-badge"
+                aria-haspopup="listbox"
+                aria-expanded="false"
+                style="
+                  width: 244px;
+                  height: 64px;
+                  background-color: #ffffff;
+                  color: #000000;
+                  border: none;
+                  font-family: 'Archivo Black', Impact, sans-serif;
+                  font-size: 42px;
+                  line-height: 1;
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                  cursor: pointer;
+                  padding: 0;
+                "
+              >
+                WEEK 1
+              </button>
+
+              <div
+                id="poll-week-dropdown"
+                role="listbox"
+                aria-label="Select Poll Week 1 to 10"
+                style="
+                  display: none;
+                  position: absolute;
+                  top: 64px;
+                  left: 0;
+                  width: 244px;
+                  background-color: #000000;
+                  border: 4px solid #ffffff;
+                  z-index: 60;
+                "
+              >
+                <button type="button" data-week="1" class="week-option-btn poll-week-opt active-week">WEEK 1</button>
+                <button type="button" data-week="2" class="week-option-btn poll-week-opt">WEEK 2</button>
+                <button type="button" data-week="3" class="week-option-btn poll-week-opt">WEEK 3</button>
+                <button type="button" data-week="4" class="week-option-btn poll-week-opt">WEEK 4</button>
+                <button type="button" data-week="5" class="week-option-btn poll-week-opt">WEEK 5</button>
+                <button type="button" data-week="6" class="week-option-btn poll-week-opt">WEEK 6</button>
+                <button type="button" data-week="7" class="week-option-btn poll-week-opt">WEEK 7</button>
+                <button type="button" data-week="8" class="week-option-btn poll-week-opt">WEEK 8</button>
+                <button type="button" data-week="9" class="week-option-btn poll-week-opt">WEEK 9</button>
+                <button type="button" data-week="10" class="week-option-btn poll-week-opt">WEEK 10</button>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              id="poll-random-btn"
+              style="
+                height: 64px;
+                padding: 0 26px;
+                background-color: #ffffff;
+                color: #000000;
+                border: none;
+                font-family: 'Archivo Black', Impact, sans-serif;
+                font-size: 36px;
+                line-height: 1;
+                cursor: pointer;
+              "
+            >
+              RANDOM WEEK
+            </button>
+
+            <div
+              id="poll-locked-counter"
+              style="
+                height: 64px;
+                padding: 0 20px;
+                background-color: #000000;
+                border: 4px solid #ffffff;
+                color: #ffffff;
+                font-size: 30px;
+                line-height: 1;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+              "
+            >
+              PICKS LOCKED: 0 / 8
+            </div>
+          </div>
+        </div>
+
+        <div id="poll-matchups-grid" class="poll-grid"></div>
+
+        <div class="mbc-footer">
+          MBC NETWRO<span style="font-size: 44px;">K</span> OWN THIS
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'mbc_network_poll_picks';
+
+      const splashScreen = document.getElementById('splash-screen');
+      const splashStage = document.getElementById('splash-stage');
+      const appStage = document.getElementById('app-stage');
+      const tabTriggers = document.querySelectorAll('.tab-trigger');
+
+      const views = {
+        home: document.getElementById('view-home'),
+        news: document.getElementById('view-news'),
+        teams: document.getElementById('view-teams'),
+        teamHome: document.getElementById('view-team-home'),
+        schulde: document.getElementById('view-schulde'),
+        poll: document.getElementById('view-poll'),
+      };
+
+      // Exact 16-Team 2026 Season Roster (8 AFC + 8 NFC)
+      const MBC_TEAMS_DATA = {
+        // AFC (8 Teams)
+        JAX:  { name: 'JACKSONVILLS JAUARS', color: '#006778', textColor: '#ffffff', record: '1-0' },
+        BUF:  { name: 'BUFFALO BILLS', color: '#00338D', textColor: '#ffffff', record: '0-0' },
+        'N.E': { name: 'NEW ENGLAND PATRIOTS', color: '#0B162A', textColor: '#ffffff', record: '0-0' },
+        CLE:  { name: 'CLEVELAND BROWNS', color: '#311D00', textColor: '#ffffff', record: '0-0' },
+        DEN:  { name: 'DENVER BRONCOS', color: '#FB4F14', textColor: '#ffffff', record: '0-0' },
+        BAL:  { name: 'BALTIMORE RAVENS', color: '#241773', textColor: '#ffffff', record: '0-0' },
+        CIN:  { name: 'CINCINNATI BENGALS', color: '#FB4F14', textColor: '#ffffff', record: '0-0' },
+        PIT:  { name: 'PITTSBURGH STEELERS', color: '#FFB612', textColor: '#000000', record: '0-0' },
+
+        // NFC (8 Teams)
+        SAN:  { name: 'SAN FRANCISCO 49ERS', color: '#AA0000', textColor: '#ffffff', record: '0-0' },
+        SEA:  { name: 'SEATTLE SEAHAWKS', color: '#002244', textColor: '#ffffff', record: '0-0' },
+        TAMP: { name: 'TAMPA BAY BUCCANEERS', color: '#D50A0A', textColor: '#ffffff', record: '0-0' },
+        WAS:  { name: 'WASHINGTON COMMANDERS', color: '#5A1414', textColor: '#ffffff', record: '0-1' },
+        PHI:  { name: 'PHILADELPHIA EAGLES', color: '#004C54', textColor: '#ffffff', record: '0-0' },
+        NYG:  { name: 'NEW YORK GIANTS', color: '#0B2265', textColor: '#ffffff', record: '0-0' },
+        MIN:  { name: 'MINNESOTA VIKINGS', color: '#4F2683', textColor: '#ffffff', record: '0-0' },
+        CHI:  { name: 'CHICAGO BEARS', color: '#0B162A', textColor: '#ffffff', record: '0-0' },
+      };
+
+      // Complete 10-Week Regular Season Schedule (8 matchups per week across the exact 16 teams)
+      const MBC_SEASON_SCHEDULE = {
+        1: [
+          { away: 'JAX',  home: 'WAS',  marker: 'bar-hash', awayScore: 35, homeScore: 14, final: true },
+          { away: 'MIN',  home: 'CIN',  marker: 'star' },
+          { away: 'BUF',  home: 'PHI',  marker: 'hash' },
+          { away: 'BAL',  home: 'SAN',  marker: 'star' },
+          { away: 'PIT',  home: 'CHI',  marker: 'hash' },
+          { away: 'NYG',  home: 'N.E',  marker: 'star' },
+          { away: 'DEN',  home: 'TAMP', marker: 'bar-hash' },
+          { away: 'CLE',  home: 'SEA',  marker: 'star' },
+        ],
+        2: [
+          { away: 'BUF',  home: 'JAX',  marker: 'star' },
+          { away: 'CLE',  home: 'N.E',  marker: 'bar-hash' },
+          { away: 'BAL',  home: 'DEN',  marker: 'star' },
+          { away: 'PIT',  home: 'CIN',  marker: 'hash' },
+          { away: 'SEA',  home: 'SAN',  marker: 'star' },
+          { away: 'WAS',  home: 'TAMP', marker: 'hash' },
+          { away: 'NYG',  home: 'PHI',  marker: 'star' },
+          { away: 'CHI',  home: 'MIN',  marker: 'bar-hash' },
+        ],
+        3: [
+          { away: 'JAX',  home: 'N.E',  marker: 'hash' },
+          { away: 'BUF',  home: 'CLE',  marker: 'star' },
+          { away: 'DEN',  home: 'PIT',  marker: 'bar-hash' },
+          { away: 'CIN',  home: 'BAL',  marker: 'star' },
+          { away: 'SAN',  home: 'TAMP', marker: 'star' },
+          { away: 'SEA',  home: 'WAS',  marker: 'hash' },
+          { away: 'PHI',  home: 'MIN',  marker: 'star' },
+          { away: 'NYG',  home: 'CHI',  marker: 'hash' },
+        ],
+        4: [
+          { away: 'CLE',  home: 'JAX',  marker: 'star' },
+          { away: 'N.E',  home: 'BUF',  marker: 'hash' },
+          { away: 'CIN',  home: 'DEN',  marker: 'bar-hash' },
+          { away: 'BAL',  home: 'PIT',  marker: 'star' },
+          { away: 'WAS',  home: 'SAN',  marker: 'hash' },
+          { away: 'TAMP', home: 'SEA',  marker: 'star' },
+          { away: 'CHI',  home: 'PHI',  marker: 'bar-hash' },
+          { away: 'MIN',  home: 'NYG',  marker: 'star' },
+        ],
+        5: [
+          { away: 'JAX',  home: 'DEN',  marker: 'bar-hash' },
+          { away: 'BUF',  home: 'BAL',  marker: 'star' },
+          { away: 'N.E',  home: 'CIN',  marker: 'hash' },
+          { away: 'CLE',  home: 'PIT',  marker: 'star' },
+          { away: 'SAN',  home: 'PHI',  marker: 'star' },
+          { away: 'SEA',  home: 'NYG',  marker: 'hash' },
+          { away: 'TAMP', home: 'MIN',  marker: 'star' },
+          { away: 'WAS',  home: 'CHI',  marker: 'bar-hash' },
+        ],
+        6: [
+          { away: 'BAL',  home: 'JAX',  marker: 'star' },
+          { away: 'DEN',  home: 'BUF',  marker: 'hash' },
+          { away: 'PIT',  home: 'N.E',  marker: 'star' },
+          { away: 'CIN',  home: 'CLE',  marker: 'bar-hash' },
+          { away: 'NYG',  home: 'SAN',  marker: 'hash' },
+          { away: 'PHI',  home: 'SEA',  marker: 'star' },
+          { away: 'CHI',  home: 'TAMP', marker: 'bar-hash' },
+          { away: 'MIN',  home: 'WAS',  marker: 'star' },
+        ],
+        7: [
+          { away: 'JAX',  home: 'CIN',  marker: 'hash' },
+          { away: 'BUF',  home: 'PIT',  marker: 'star' },
+          { away: 'N.E',  home: 'DEN',  marker: 'bar-hash' },
+          { away: 'CLE',  home: 'BAL',  marker: 'star' },
+          { away: 'SAN',  home: 'MIN',  marker: 'star' },
+          { away: 'SEA',  home: 'CHI',  marker: 'hash' },
+          { away: 'TAMP', home: 'NYG',  marker: 'star' },
+          { away: 'WAS',  home: 'PHI',  marker: 'bar-hash' },
+        ],
+        8: [
+          { away: 'PIT',  home: 'JAX',  marker: 'bar-hash' },
+          { away: 'CIN',  home: 'BUF',  marker: 'star' },
+          { away: 'BAL',  home: 'N.E',  marker: 'hash' },
+          { away: 'DEN',  home: 'CLE',  marker: 'star' },
+          { away: 'CHI',  home: 'SAN',  marker: 'star' },
+          { away: 'MIN',  home: 'SEA',  marker: 'hash' },
+          { away: 'PHI',  home: 'TAMP', marker: 'bar-hash' },
+          { away: 'NYG',  home: 'WAS',  marker: 'star' },
+        ],
+        9: [
+          { away: 'JAX',  home: 'SAN',  marker: 'star' },
+          { away: 'BUF',  home: 'SEA',  marker: 'hash' },
+          { away: 'N.E',  home: 'MIN',  marker: 'bar-hash' },
+          { away: 'CLE',  home: 'CHI',  marker: 'star' },
+          { away: 'DEN',  home: 'WAS',  marker: 'hash' },
+          { away: 'BAL',  home: 'TAMP', marker: 'star' },
+          { away: 'CIN',  home: 'NYG',  marker: 'star' },
+          { away: 'PIT',  home: 'PHI',  marker: 'bar-hash' },
+        ],
+        10: [
+          { away: 'TAMP', home: 'JAX',  marker: 'bar-hash' },
+          { away: 'WAS',  home: 'BUF',  marker: 'star' },
+          { away: 'PHI',  home: 'N.E',  marker: 'star' },
+          { away: 'NYG',  home: 'CLE',  marker: 'hash' },
+          { away: 'MIN',  home: 'DEN',  marker: 'star' },
+          { away: 'CHI',  home: 'BAL',  marker: 'hash' },
+          { away: 'SAN',  home: 'CIN',  marker: 'bar-hash' },
+          { away: 'SEA',  home: 'PIT',  marker: 'star' },
+        ],
+      };
+
+      const teamHomeAbbr = document.getElementById('team-home-abbr');
+      const teamHomeName = document.getElementById('team-home-name');
+      const teamHomeRecord = document.getElementById('team-home-record');
+      const teamHomeScheduleGrid = document.getElementById('team-home-schedule-grid');
+      const teamBoxes = document.querySelectorAll('.team-box[data-team-code]');
+
+      const schedSelectorWrapper = document.getElementById('week-selector-wrapper');
+      const schedWeekBadge = document.getElementById('sched-week-badge');
+      const schedWeekDropdown = document.getElementById('sched-week-dropdown');
+      const schedWeekHeading = document.getElementById('sched-week-heading');
+      const schedWeekOpts = document.querySelectorAll('.sched-week-opt');
+      const schuldeMatchupsGrid = document.getElementById('schulde-matchups-grid');
+
+      const pollSelectorWrapper = document.getElementById('poll-week-selector-wrapper');
+      const pollWeekBadge = document.getElementById('poll-week-badge');
+      const pollWeekDropdown = document.getElementById('poll-week-dropdown');
+      const pollWeekHeading = document.getElementById('poll-week-heading');
+      const pollWeekOpts = document.querySelectorAll('.poll-week-opt');
+      const pollRandomBtn = document.getElementById('poll-random-btn');
+      const pollMatchupsGrid = document.getElementById('poll-matchups-grid');
+      const pollLockedCounter = document.getElementById('poll-locked-counter');
+
+      let currentPollWeek = 1;
+
+      function buildMarkerHtml(markerType) {
+        if (markerType === 'bar-hash') {
+          return '<span class="sched-marker"><span class="sched-bar"></span>#</span>';
+        }
+        if (markerType === 'star') {
+          return '<span class="sched-marker">*</span>';
+        }
+        if (markerType === 'hash') {
+          return '<span class="sched-marker">#</span>';
+        }
+        return '';
+      }
+
+      // Render 10-Week Schedule for Selected Team Homepage
+      function renderTeamScheduleGrid(teamCode) {
+        if (!teamHomeScheduleGrid) return;
+        let cardsHtml = '';
+
+        for (let week = 1; week <= 10; week++) {
+          const weekGames = MBC_SEASON_SCHEDULE[week] || [];
+          const game = weekGames.find((m) => m.away === teamCode || m.home === teamCode);
+
+          if (game) {
+            const isAway = game.away === teamCode;
+            const oppCode = isAway ? game.home : game.away;
+            const oppInfo = MBC_TEAMS_DATA[oppCode] || { color: '#222222', textColor: '#ffffff' };
+            const locPrefix = isAway ? '@' : 'VS';
+            const markerHtml = buildMarkerHtml(game.marker);
+            const scoreBadgeHtml = game.final
+              ? `<div style="font-size: 26px; line-height: 1; background-color: #ffffff; color: #000000; padding: 6px 12px;">${isAway ? `${game.awayScore}-${game.homeScore} W` : `${game.homeScore}-${game.awayScore} L`}</div>`
+              : '';
+
+            cardsHtml += `
+              <div class="team-week-card">
+                <div class="team-week-card-header">WEEK ${week}</div>
+                <div class="team-week-card-body">
+                  <div style="font-size: 32px; line-height: 1; color: #ffffff;">${locPrefix}</div>
+                  <div class="team-opp-badge" style="background-color: ${oppInfo.color}; color: ${oppInfo.textColor};">
+                    ${oppCode}
+                    ${markerHtml}
+                  </div>
+                  ${scoreBadgeHtml}
+                </div>
+              </div>
+            `;
+          }
+        }
+
+        teamHomeScheduleGrid.innerHTML = cardsHtml;
+      }
+
+      // Render SCHULDE Tab Matchups for Selected Week (1-10)
+      function renderSchuldeWeek(weekNum) {
+        if (!schuldeMatchupsGrid) return;
+        const games = MBC_SEASON_SCHEDULE[weekNum] || [];
+        let html = '';
+
+        games.forEach((game) => {
+          const awayInfo = MBC_TEAMS_DATA[game.away] || { color: '#222222', textColor: '#ffffff' };
+          const homeInfo = MBC_TEAMS_DATA[game.home] || { color: '#222222', textColor: '#ffffff' };
+          const markerHtml = buildMarkerHtml(game.marker);
+          const awayText = game.final ? `${game.away} ${game.awayScore}` : game.away;
+          const homeText = game.final ? `${game.home} ${game.homeScore}` : game.home;
+          const centerText = game.final ? 'FINAL' : 'AT';
+
+          html += `
+            <div class="sched-matchup-card">
+              <div class="sched-team-block" style="background-color: ${awayInfo.color}; color: ${awayInfo.textColor};">
+                ${awayText}
+                ${markerHtml}
+              </div>
+              <div style="font-size: ${game.final ? '32px' : '40px'}; line-height: 1; color: #ffffff;">${centerText}</div>
+              <div class="sched-team-block" style="background-color: ${homeInfo.color}; color: ${homeInfo.textColor};">
+                ${homeText}
+              </div>
+            </div>
+          `;
+        });
+
+        schuldeMatchupsGrid.innerHTML = html;
+      }
+
+      // Load/Save Pick Locking State in localStorage
+      function loadPollState() {
+        try {
+          if (!window.localStorage) return {};
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return {};
+          const parsed = JSON.parse(raw);
+          return parsed && typeof parsed === 'object' ? parsed : {};
+        } catch (err) {
+          return {};
+        }
+      }
+
+      function savePollState(state) {
+        try {
+          if (!window.localStorage) return;
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          // Safe fallback
+        }
+      }
+
+      let pollState = loadPollState();
+
+      // Render POLL Tab Matchups & Pick Locking for Selected Week (1-10)
+      function renderPollWeek(weekNum) {
+        if (!pollMatchupsGrid) return;
+        const weekKey = `week${weekNum}`;
+        if (!pollState[weekKey] || typeof pollState[weekKey] !== 'object') {
+          pollState[weekKey] = {};
+        }
+
+        const weekPicks = pollState[weekKey];
+        const games = MBC_SEASON_SCHEDULE[weekNum] || [];
+        const lockedCount = Object.keys(weekPicks).length;
+
+        if (pollLockedCounter) {
+          pollLockedCounter.textContent = `PICKS LOCKED: ${lockedCount} / ${games.length}`;
+        }
+
+        let html = '';
+        games.forEach((game, idx) => {
+          const awayInfo = MBC_TEAMS_DATA[game.away] || { color: '#222222', textColor: '#ffffff' };
+          const homeInfo = MBC_TEAMS_DATA[game.home] || { color: '#222222', textColor: '#ffffff' };
+          const pickedTeam = weekPicks[idx];
+
+          const awayPicked = pickedTeam === game.away;
+          const homePicked = pickedTeam === game.home;
+          const isLocked = Boolean(pickedTeam);
+
+          const awayClasses = [
+            'poll-team-btn',
+            awayPicked ? 'poll-picked' : '',
+            isLocked && !awayPicked ? 'poll-unchosen' : '',
+          ].filter(Boolean).join(' ');
+
+          const homeClasses = [
+            'poll-team-btn',
+            homePicked ? 'poll-picked' : '',
+            isLocked && !homePicked ? 'poll-unchosen' : '',
+          ].filter(Boolean).join(' ');
+
+          html += `
+            <div class="poll-matchup-card">
+              <button
+                type="button"
+                class="${awayClasses}"
+                data-matchup="${idx}"
+                data-team="${game.away}"
+                ${isLocked ? 'disabled' : ''}
+                style="background-color: ${awayInfo.color}; color: ${awayInfo.textColor};"
+              >
+                ${game.away}
+                ${awayPicked ? '<span class="picked-badge">PICKED</span>' : ''}
+              </button>
+              <div style="font-size: 32px; line-height: 1; color: #ffffff;">AT</div>
+              <button
+                type="button"
+                class="${homeClasses}"
+                data-matchup="${idx}"
+                data-team="${game.home}"
+                ${isLocked ? 'disabled' : ''}
+                style="background-color: ${homeInfo.color}; color: ${homeInfo.textColor};"
+              >
+                ${game.home}
+                ${homePicked ? '<span class="picked-badge">PICKED</span>' : ''}
+              </button>
+            </div>
+          `;
+        });
+
+        pollMatchupsGrid.innerHTML = html;
+
+        const btns = pollMatchupsGrid.querySelectorAll('.poll-team-btn');
+        btns.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const mIdx = btn.getAttribute('data-matchup');
+            const tCode = btn.getAttribute('data-team');
+            if (mIdx !== null && tCode) {
+              handlePollPick(currentPollWeek, mIdx, tCode);
+            }
+          });
+        });
+      }
+
+      function handlePollPick(weekNum, matchupIdx, teamCode) {
+        const weekKey = `week${weekNum}`;
+        if (!pollState[weekKey] || typeof pollState[weekKey] !== 'object') {
+          pollState[weekKey] = {};
+        }
+        if (pollState[weekKey][matchupIdx]) return;
+
+        pollState[weekKey][matchupIdx] = teamCode;
+        savePollState(pollState);
+        renderPollWeek(weekNum);
+      }
+
+      // Proportional 1920x1080 Viewport Scaling
+      function scaleStages() {
+        const vw = Number(window.innerWidth) || 1920;
+        const vh = Number(window.innerHeight) || 1080;
+        const scale = Math.max(0.05, Math.min(vw / 1920, vh / 1080));
+        if (appStage) appStage.style.transform = `scale(${scale})`;
+        if (splashStage) splashStage.style.transform = `scale(${scale})`;
+      }
+
+      function closeAllDropdowns() {
+        if (schedWeekDropdown && schedWeekBadge) {
+          schedWeekDropdown.style.display = 'none';
+          schedWeekBadge.setAttribute('aria-expanded', 'false');
+        }
+        if (pollWeekDropdown && pollWeekBadge) {
+          pollWeekDropdown.style.display = 'none';
+          pollWeekBadge.setAttribute('aria-expanded', 'false');
+        }
+      }
+
+      function selectMbcWeek(weekNum) {
+        const week = Number(weekNum) || 1;
+        if (schedWeekHeading) schedWeekHeading.textContent = `MBC NETWORK - WEEK ${week}`;
+        if (schedWeekBadge) schedWeekBadge.textContent = `WEEK ${week}`;
+
+        schedWeekOpts.forEach((btn) => {
+          btn.classList.toggle('active-week', Number(btn.getAttribute('data-week')) === week);
+        });
+
+        renderSchuldeWeek(week);
+        closeAllDropdowns();
+      }
+
+      function selectPollWeek(weekNum) {
+        const week = Number(weekNum) || 1;
+        currentPollWeek = week;
+        if (pollWeekHeading) pollWeekHeading.textContent = `MBC NETWORK POLL - WEEK ${week}`;
+        if (pollWeekBadge) pollWeekBadge.textContent = `WEEK ${week}`;
+
+        pollWeekOpts.forEach((btn) => {
+          btn.classList.toggle('active-week', Number(btn.getAttribute('data-week')) === week);
+        });
+
+        renderPollWeek(week);
+        closeAllDropdowns();
+      }
+
+      function pickRandomPollWeek() {
+        let randomWeek = Math.floor(Math.random() * 10) + 1;
+        if (randomWeek === currentPollWeek) {
+          randomWeek = (randomWeek % 10) + 1;
+        }
+        selectPollWeek(randomWeek);
+      }
+
+      function showTab(tabName) {
+        const validTab = Object.prototype.hasOwnProperty.call(views, tabName) ? tabName : 'home';
+        closeAllDropdowns();
+        Object.keys(views).forEach((key) => {
+          const el = views[key];
+          if (!el) return;
+          el.style.display = key === validTab ? 'block' : 'none';
+        });
+      }
+
+      function openTeamHomepage(teamCode) {
+        const code = String(teamCode || '').toUpperCase();
+        const info = MBC_TEAMS_DATA[code];
+        if (!info) return;
+
+        if (teamHomeAbbr) {
+          teamHomeAbbr.textContent = code;
+          teamHomeAbbr.style.backgroundColor = info.color;
+          teamHomeAbbr.style.color = info.textColor;
+        }
+        if (teamHomeName) {
+          teamHomeName.textContent = info.name;
+          teamHomeName.style.fontSize = info.name.length > 20 ? '68px' : '82px';
+        }
+        if (teamHomeRecord) {
+          teamHomeRecord.textContent = info.record;
+          teamHomeRecord.style.backgroundColor = info.color;
+          teamHomeRecord.style.color = info.textColor;
+        }
+
+        renderTeamScheduleGrid(code);
+        showTab('teamHome');
+      }
+
+      function dismissSplash() {
+        if (!splashScreen || splashScreen.style.display === 'none') return;
+        splashScreen.style.opacity = '0';
+        splashScreen.style.pointerEvents = 'none';
+        setTimeout(() => {
+          if (splashScreen) splashScreen.style.display = 'none';
+        }, 460);
+      }
+
+      window.switchMbcTab = showTab;
+      window.openTeamHomepage = openTeamHomepage;
+      window.selectMbcWeek = selectMbcWeek;
+      window.selectPollWeek = selectPollWeek;
+
+      teamBoxes.forEach((box) => {
+        box.addEventListener('click', (e) => {
+          e.preventDefault();
+          const code = box.getAttribute('data-team-code');
+          if (code) openTeamHomepage(code);
+        });
+      });
+
+      tabTriggers.forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          const target = btn.getAttribute('data-tab');
+          if (target) showTab(target);
+        });
+      });
+
+      if (schedWeekBadge && schedWeekDropdown) {
+        schedWeekBadge.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const isOpen = schedWeekDropdown.style.display === 'block';
+          closeAllDropdowns();
+          if (!isOpen) {
+            schedWeekDropdown.style.display = 'block';
+            schedWeekBadge.setAttribute('aria-expanded', 'true');
+          }
+        });
+      }
+
+      schedWeekOpts.forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          selectMbcWeek(btn.getAttribute('data-week'));
+        });
+      });
+
+      if (pollWeekBadge && pollWeekDropdown) {
+        pollWeekBadge.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const isOpen = pollWeekDropdown.style.display === 'block';
+          closeAllDropdowns();
+          if (!isOpen) {
+            pollWeekDropdown.style.display = 'block';
+            pollWeekBadge.setAttribute('aria-expanded', 'true');
+          }
+        });
+      }
+
+      pollWeekOpts.forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          selectPollWeek(btn.getAttribute('data-week'));
+        });
+      });
+
+      if (pollRandomBtn) {
+        pollRandomBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          pickRandomPollWeek();
+        });
+      }
+
+      if (splashScreen) {
+        splashScreen.addEventListener('click', dismissSplash);
+      }
+
+      document.addEventListener('click', (e) => {
+        const target = e && e.target;
+        const inSched = schedSelectorWrapper && target && schedSelectorWrapper.contains(target);
+        const inPoll = pollSelectorWrapper && target && pollSelectorWrapper.contains(target);
+        if (!inSched && !inPoll) {
+          closeAllDropdowns();
+        }
+      });
+
+      window.addEventListener('resize', scaleStages);
+
+      function initApp() {
+        scaleStages();
+        selectMbcWeek(1);
+        selectPollWeek(1);
+        showTab('home');
+        setTimeout(dismissSplash, 2200);
+      }
+
+      if (document.readyState === 'loading') {
+        window.addEventListener('DOMContentLoaded', initApp);
+      } else {
+        initApp();
+      }
+    })();
+  </script>
+</body>
+</html>
